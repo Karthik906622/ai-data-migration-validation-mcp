@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "qa-validation-demo": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["${workspaceFolder}/mcp_server/server.py"]
+    }
+  }
+}

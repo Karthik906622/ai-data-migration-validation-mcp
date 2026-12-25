@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-assisted Data Migration Validation — Contoso Retail (fictional data)</title>
+<style>
+:root{
+  --navy:#0f2b46; --navy2:#16395c; --ink:#1f2937; --muted:#64748b; --line:#e2e8f0; --bg:#f4f6fa; --card:#fff;
+  --pass:#15803d; --approved:#2563eb; --warn:#b45309; --blocked:#6b7280; --missing:#c2410c; --fail:#b91c1c;
+  --green-bg:#ecfdf3; --amber-bg:#fff7e6; --red-bg:#fef2f2; --grey-bg:#f1f5f9; --teal:#0e7c86;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:18px 28px 16px}
+header h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.2px}
+header .sub{opacity:.85;margin-top:4px;font-size:13px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:12px}
+.toolbar{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+button.small{padding:4px 10px;font-size:12px}
+button:disabled{opacity:.6;cursor:progress}
+main{padding:18px 28px 8px}
+.flow{display:flex;align-items:stretch;gap:0;margin-bottom:18px;flex-wrap:wrap}
+.tile{flex:1;min-width:170px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;transition:all .3s}
+.tile h3{margin:0 0 2px;font-size:15px}
+.tile .q{color:var(--muted);font-size:12px;min-height:32px}
+.tile .st{margin-top:8px;font-size:12px;font-weight:600}
+.tile.green{border-color:var(--pass);background:var(--green-bg)}
+.tile.amber{border-color:var(--warn);background:var(--amber-bg)}
+.tile.red{border-color:var(--fail);background:var(--red-bg)}
+.arrow{display:flex;align-items:center;padding:0 8px;color:var(--muted);font-size:22px}
+.divider{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 12px;color:var(--muted);font-size:11px;text-align:center;width:90px}
+.divider span{border-left:2px dashed #cbd5e1;height:24px;margin:4px 0}
+.tile.pipe{border-style:dashed}
+.starts{margin-top:6px;display:inline-block;background:var(--fail);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:2px 8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+@media (max-width:1150px){.grid{grid-template-columns:1fr}}
+.cards{display:grid;grid-template-columns:1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:box-shadow .3s}
+.card.flash{box-shadow:0 0 0 3px rgba(14,124,134,.45)}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card h2{margin:0;font-size:16px}
+.chip{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:4px 4px 0 0;color:var(--muted);background:#fff}
+.chip.tool{font-family:Consolas,monospace;color:var(--navy)}
+.desc{color:var(--muted);font-size:12.5px;margin:6px 0 4px}
+.badge{display:inline-block;min-width:74px;text-align:center;color:#fff;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:700;letter-spacing:.3px}
+.b-PASS{background:var(--pass)}.b-APPROVED{background:var(--approved)}.b-WARN{background:var(--warn)}
+.b-BLOCKED{background:var(--blocked)}.b-MISSING{background:var(--missing)}.b-FAIL{background:var(--fail)}
+details.chk{border-top:1px solid var(--line);padding:7px 0}
+details.chk>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:start}
+details.chk>summary::-webkit-details-marker{display:none}
+.cname{font-weight:600}
+.csum{color:#334155;font-size:12.5px;margin-top:2px}
+.rc-tag{display:inline-block;background:var(--fail);color:#fff;font-size:10px;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:middle}
+.detail{margin:8px 0 4px 92px}
+pre.sql{background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:8px;font-size:11.5px;white-space:pre-wrap;overflow-x:auto;margin:6px 0}
+.ev-wrap{overflow-x:auto;max-width:100%}
+table.ev{border-collapse:collapse;font-size:11.5px;margin:6px 0}
+table.ev th,table.ev td{border:1px solid var(--line);padding:3px 7px;text-align:left;white-space:nowrap}
+table.ev th{background:#f8fafc;color:#475569}
+.muted{color:var(--muted);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.panel h2{margin:0 0 8px;font-size:16px}
+.askrow{display:flex;gap:8px}
+.askrow input{flex:1;font:inherit;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{border-radius:999px;font-size:12px;padding:4px 10px;background:#f1f5f9}
+.note{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:7px 10px;font-size:12px;color:#475569;margin-top:8px}
+.answer{white-space:pre-wrap;font-family:Consolas,"Cascadia Mono",monospace;font-size:12px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;max-height:340px;overflow:auto}
+.router{font-size:12.5px;margin-top:8px}
+.verdict{display:inline-block;font-size:22px;font-weight:700;color:#fff;border-radius:10px;padding:6px 18px}
+.v-Pass{background:var(--pass)}.v-Pass-Conditional{background:var(--warn)}.v-Blocked{background:var(--blocked)}.v-Fail{background:var(--fail)}
+.counts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chain{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:8px 0}
+.step{flex:1;min-width:140px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:12px}
+.step.origin{border:2px solid var(--fail);background:var(--red-bg)}
+.step .lay{font-weight:700;font-size:13px}
+.step .role{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;margin:2px 0 4px}
+.step-arrow{display:flex;align-items:center;padding:0 4px;color:var(--muted);font-size:18px}
+.headline{font-weight:600;margin:6px 0}
+.qa{white-space:pre-wrap;font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:300px;overflow:auto}
+.defects{margin:6px 0 10px;padding-left:18px;font-size:12.5px}
+.defects li{margin:3px 0}
+.peekrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select{font:inherit;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:14px 0 22px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #cbd5e1;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI-assisted Data Migration Validation — Contoso Retail (fictional data)</h1>
+  <div class="sub">Legacy warehouse (old platform) → Lakehouse (new platform, Databricks-style medallion) · validate every layer so a problem is caught where it starts</div>
+  <div class="pills">
+    <span class="pill">6 specialist agents + 1 QA-lead router</span>
+    <span class="pill">Deterministic SQL / Python checks · read-only</span>
+    <span class="pill">AI (via MCP) only chooses tools &amp; summarises evidence</span>
+    <span class="pill">Sign-off: Pass · Pass-Conditional · Fail · Blocked</span>
+  </div>
+  <div class="toolbar">
+    <button class="primary" id="btnRunAll">▶ Run all agents</button>
+    <button class="ghost" id="btnSignoff">Get sign-off</button>
+    <button class="ghost" id="btnReset">Reset view</button>
+    <span id="status" class="muted" style="color:#cbd5e1"></span>
+  </div>
+</header>
+
+<main>
+  <section class="flow" id="flow"></section>
+
+  <div class="grid">
+    <section>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <h2>Ask the QA Lead</h2>
+        <div class="askrow">
+          <input id="askInput" placeholder="e.g. Why is the S07 report number wrong?" autocomplete="off">
+          <button class="primary" id="btnAsk">Ask</button>
+        </div>
+        <div class="chips" id="askChips"></div>
+        <div class="note"><b>Honest note:</b> this demo router is <b>rule-based</b> (keyword patterns) so it is predictable on screen.
+          In VS Code, Copilot / Claude reads the MCP tool descriptions and <b>chooses the tools itself</b>.
+          Either way the findings come from the same deterministic, read-only checks.</div>
+        <div id="askOut"></div>
+      </div>
+
+      <div class="panel" id="signoffPanel">
+        <h2>Sign-off</h2>
+        <div id="signoffOut" class="muted">Click <b>Get sign-off</b> (or ask “Give me sign-off”) to run all agents and compute the verdict.</div>
+      </div>
+
+      <div class="panel">
+        <h2>Peek at the data</h2>
+        <div class="peekrow">
+          <select id="peekDb"><option value="legacy">legacy warehouse</option><option value="lakehouse" selected>lakehouse</option></select>
+          <select id="peekTable"></select>
+          <button id="btnPeek" class="small">Show first 20 rows</button>
+        </div>
+        <div id="peekOut" class="muted" style="margin-top:8px">Read-only preview of whitelisted tables.</div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>All data fictional. Checks are deterministic and read-only; AI only orchestrates.</footer>
+
+<script>
+"use strict";
+const ORDER = ["PASS","APPROVED","WARN","BLOCKED","MISSING","FAIL"];
+const PEEK = {
+  legacy: ["customers","products","stores","sales"],
+  lakehouse: ["bronze_customers","bronze_products","bronze_stores","bronze_sales","silver_customers","silver_products",
+              "silver_stores","silver_sales","gold_daily_store_sales","pipeline_runs"]
+};
+const EXAMPLES = ["Did all files arrive?","Any duplicates in silver?","Why is the S07 report number wrong?","Give me sign-off"];
+let META = null;
+let STATE = {};          // agent -> results[]
+let RELATED = new Set(); // "agent|check" in the headline root-cause chain
+let CHAINS = [];         // root-cause chains from the last sign-off / root-cause question
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const worst = arr => arr.reduce((w, s) => ORDER.indexOf(s) > ORDER.indexOf(w) ? s : w, "PASS");
+const badge = s => `<span class="badge b-${esc(s)}">${esc(s)}</span>`;
+const colour = s => (s === "FAIL" || s === "MISSING") ? "red" : (s === "WARN" || s === "BLOCKED") ? "amber" : "green";
+
+async function api(path){
+  const r = await fetch(path);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function busy(on, msg){
+  document.querySelectorAll("button").forEach(b => b.disabled = on);
+  $("#status").innerHTML = on ? `<span class="spin"></span> ${esc(msg || "Running checks…")}` : esc(msg || "");
+}
+
+function evidenceTable(rows){
+  if (!rows || !rows.length) return `<div class="muted">No evidence rows.</div>`;
+  const cols = [...new Set(rows.flatMap(r => Object.keys(r)))];
+  return `<div class="ev-wrap"><table class="ev"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${cols.map(c => `<td>${esc(r[c] === null || r[c] === undefined ? "" : r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function renderFlow(){
+  const all = Object.values(STATE).flat();
+  const flowLayers = META.layers.filter(l => l.id !== "Pipelines");
+  const pipe = META.layers.find(l => l.id === "Pipelines");
+  const tile = (l, extra) => {
+    const rs = all.filter(r => r.layer === l.id);
+    let cls = "", st = `<span class="muted">not run yet</span>`;
+    if (rs.length){
+      const w = worst(rs.map(r => r.status));
+      cls = colour(w);
+      const c = {}; rs.forEach(r => c[r.status] = (c[r.status] || 0) + 1);
+      st = ORDER.slice().reverse().filter(s => c[s]).map(s => `${c[s]} ${s}`).join(" · ");
+    }
+    const starts = CHAINS.filter(ch => ch.caught_at === l.id || ch.caught_at === l.label)
+      .map(ch => `<div class="starts">${esc(ch.id)} starts here: ${esc(ch.type === "duplicate-load" ? "duplicate load" : "file not landed")}</div>`).join("");
+    return `<div class="tile ${cls} ${extra || ""}"><h3>${esc(l.label)}</h3><div class="q">${esc(l.question)}</div>
+      <div>${l.agents.map(a => `<span class="chip">${esc(a)}</span>`).join("")}</div><div class="st">${st}</div>${starts}</div>`;
+  };
+  $("#flow").innerHTML = flowLayers.map(l => tile(l)).join(`<div class="arrow">→</div>`)
+    + `<div class="divider"><span></span>orchestrates every layer<span></span></div>` + tile(pipe, "pipe");
+}
+
+function renderCard(name){
+  const a = META.agents[name];
+  const rs = STATE[name];
+  const el = document.getElementById("card-" + name);
+  let body = `<div class="muted" style="margin-top:6px">Not run yet.</div>`;
+  if (rs){
+    body = rs.map(r => {
+      const rc = RELATED.has(r.agent + "|" + r.check) ? `<span class="rc-tag">root-cause chain</span>` : "";
+      const sql = r.sql ? `<div class="muted">SQL run (exact text):</div><pre class="sql">${esc(r.sql)}</pre>`
+                        : `<div class="muted">File-system check (no SQL): partitions, file sizes, extensions, row counts.</div>`;
+      return `<details class="chk"><summary>${badge(r.status)}<div><span class="cname">${esc(r.check)}</span>${rc}
+        <div class="csum">${esc(r.summary)}</div></div></summary>
+        <div class="detail">${sql}<div class="muted">Evidence (${r.evidence.length} rows shown · ${Number(r.rows_checked).toLocaleString()} rows checked):</div>
+        ${evidenceTable(r.evidence)}</div></details>`;
+    }).join("");
+  }
+  const overall = rs ? badge(worst(rs.map(r => r.status))) : "";
+  el.innerHTML = `<div class="card-h"><div><h2>${esc(a.title)} ${overall}</h2>
+      <span class="chip">${esc(name)}</span>${a.layers.map(l => `<span class="chip">${esc(l)}</span>`).join("")}
+      <span class="chip tool">MCP tool: ${esc(a.mcp_tool)}</span></div>
+      <button class="small" data-run="${esc(name)}">Run</button></div>
+    <div class="desc">${esc(a.description)}</div>${body}`;
+  el.querySelector("[data-run]").onclick = () => runAgent(name);
+}
+
+function renderCards(){
+  $("#cards").innerHTML = Object.keys(META.agents).map(n => `<div class="card" id="card-${esc(n)}"></div>`).join("");
+  Object.keys(META.agents).forEach(renderCard);
+}
+
+function flash(names){
+  names.forEach(n => {
+    const el = document.getElementById("card-" + n);
+    if (!el) return;
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 1800);
+  });
+}
+
+function setResults(results, agents){
+  agents.forEach(a => STATE[a] = []);
+  results.forEach(r => (STATE[r.agent] = STATE[r.agent] || []).push(r));
+  agents.forEach(renderCard);
+  renderFlow();
+}
+
+function chainHtml(ch){
+  const steps = ch.steps.map(s => `<div class="step ${s.role.startsWith("origin") ? "origin" : ""}">
+      <div class="lay">${esc(s.layer)} ${badge(s.status)}</div><div class="role">${esc(s.role)}</div>${esc(s.finding)}</div>`)
+    .join(`<div class="step-arrow">→</div>`);
+  return `<div class="headline">${esc(ch.id)} · ${esc(ch.headline)}</div><div class="chain">${steps}</div>
+    <div class="muted"><b>Caught at:</b> ${esc(ch.caught_at)} &nbsp; <b>Fix:</b> ${esc(ch.fix)}</div>`;
+}
+
+function renderSignoff(so){
+  CHAINS = so.root_cause_chains || [];
+  RELATED = new Set((so.root_cause_chain ? so.root_cause_chain.related_checks : []).map(k => k[0] + "|" + k[1]));
+  const counts = ORDER.slice().reverse().filter(s => so.counts[s]).map(s => `${badge(s)} <b>${so.counts[s]}</b>`).join(" &nbsp;");
+  const others = (so.root_cause_chains || []).slice(1).map(c => `<details style="margin-top:8px"><summary class="muted">Also: ${esc(c.headline)}</summary>${chainHtml(c)}</details>`).join("");
+  const defects = so.open_defects.map(d => `<li><b>${esc(d.id)}</b> [${esc(d.layers)}] ${esc(d.title)}
+      ${d.detail ? `<div class="muted">${esc(d.detail)}</div>` : ""}</li>`).join("");
+  $("#signoffOut").innerHTML = `<div><span class="verdict v-${esc(so.verdict)}">${esc(so.verdict)}</span>
+      <span class="muted" style="margin-left:8px">${esc(so.verdict_rule)}</span></div>
+    <div class="counts">${counts} <span class="muted">(${so.total_checks} checks)</span></div>
+    <h3 style="margin:10px 0 2px;font-size:14px">Root-cause chain</h3>
+    ${so.root_cause_chain ? chainHtml(so.root_cause_chain) : `<div class="muted">No cross-layer chain detected.</div>`}
+    ${others}
+    <h3 style="margin:12px 0 2px;font-size:14px">Open defects (${so.open_defects.length})</h3><ul class="defects">${defects || "<li>none</li>"}</ul>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:6px 0;font-size:14px">QA status &amp; comments</h3>
+      <button class="small" id="btnCopy">Copy</button></div>
+    <div class="qa" id="qaText">${esc(so.qa_comment)}</div>`;
+  $("#btnCopy").onclick = () => navigator.clipboard && navigator.clipboard.writeText(so.qa_comment).then(() => busy(false, "QA comment copied."));
+  Object.keys(META.agents).forEach(renderCard);
+  renderFlow();
+}
+
+async function runAgent(name){
+  busy(true, `Running ${name}…`);
+  try{
+    const j = await api("/api/run?agent=" + encodeURIComponent(name));
+    setResults(j.results, [name]); flash([name]);
+    busy(false, `${name}: ${j.results.length} checks run.`);
+  }catch(e){ busy(false, "Error: " + e.message); }
+}
+
+async function runAll(){
+  busy(true, "Running all six agents…");
+  try{
+    const j = await api("/api/run?agent=all");
+    setResults(j.results, Object.keys(META.agents));
+    busy(false, `${j.results.length} checks run across ${Object.keys(META.agents).length} agents.`);
+  }catch(e){ busy(false, "Error: " + e.message); }
+}
+
+async function signoff(){
+  busy(true, "Running all agents and computing sign-off…");
+  try{
+    const so = await api("/api/signoff");
+    setResults(so.results, Object.keys(META.agents));
+    renderSignoff(so);
+    $("#signoffPanel").scrollIntoView({behavior:"smooth", block:"start"});
+    busy(false, `Verdict: ${so.verdict}`);
+  }catch(e){ busy(false, "Error: " + e.message); }
+}
+
+async function ask(q){
+  q = (q || $("#askInput").value).trim();
+  if (!q) return;
+  $("#askInput").value = q;
+  busy(true, "QA lead routing the question…");
+  try{
+    const j = await api("/api/ask?q=" + encodeURIComponent(q));
+    const r = j.router;
+    if (j.root_cause_chains && j.root_cause_chains.length){
+      CHAINS = j.root_cause_chains;
+      RELATED = new Set(j.root_cause_chains[0].related_checks.map(k => k[0] + "|" + k[1]));
+    }
+    setResults(j.results, r.agents); flash(r.agents);
+    const kw = Object.entries(r.matched_keywords || {}).map(([a, k]) => `${esc(a)}: <i>${esc(k.join(", "))}</i>`).join(" · ");
+    let html = `<div class="router"><b>Router</b> (${esc(r.mode)}) · intent <b>${esc(r.intent)}</b><br>
+        Routed to: ${r.agents.map(a => `<span class="chip">${esc(a)}</span>`).join("")}<br>
+        <span class="muted">${esc(r.reason)}${kw ? " · matched " + kw : ""}</span></div>`;
+    if (j.root_cause_chains && j.root_cause_chains.length && j.root_cause_chains[0].type === "duplicate-load"){
+      html += `<div style="margin-top:8px">${chainHtml(j.root_cause_chains[0])}</div>`;
+    }
+    html += `<div class="answer">${esc(j.answer)}</div>`;
+    $("#askOut").innerHTML = html;
+    if (j.signoff) renderSignoff({...j.signoff});
+    busy(false, `Answered from ${j.results.length} deterministic checks.`);
+  }catch(e){ busy(false, "Error: " + e.message); }
+}
+
+async function doPeek(){
+  const db = $("#peekDb").value, t = $("#peekTable").value;
+  try{
+    const j = await api(`/api/peek?db=${encodeURIComponent(db)}&table=${encodeURIComponent(t)}`);
+    $("#peekOut").innerHTML = `<div class="muted">${esc(db)}.${esc(t)} — ${j.total_rows.toLocaleString()} rows total · <code>${esc(j.sql)}</code></div>${evidenceTable(j.rows)}`;
+  }catch(e){ $("#peekOut").textContent = "Error: " + e.message; }
+}
+function fillPeekTables(){
+  $("#peekTable").innerHTML = PEEK[$("#peekDb").value].map(t => `<option>${esc(t)}</option>`).join("");
+}
+
+function reset(){
+  STATE = {}; RELATED = new Set(); CHAINS = [];
+  renderCards(); renderFlow();
+  $("#askOut").innerHTML = "";
+  $("#signoffOut").innerHTML = `Click <b>Get sign-off</b> (or ask “Give me sign-off”) to run all agents and compute the verdict.`;
+  busy(false, "");
+}
+
+async function init(){
+  try{
+    META = await api("/api/agents");
+  }catch(e){
+    document.body.insertAdjacentHTML("afterbegin", `<div style="background:#fef2f2;padding:10px">Could not reach the local API (${esc(e.message)}). Start it with <code>python server.py</code>.</div>`);
+    return;
+  }
+  $("#askChips").innerHTML = EXAMPLES.map(q => `<button data-q="${esc(q)}">${esc(q)}</button>`).join("");
+  document.querySelectorAll("#askChips button").forEach(b => b.onclick = () => ask(b.dataset.q));
+  $("#btnRunAll").onclick = runAll;
+  $("#btnSignoff").onclick = signoff;
+  $("#btnReset").onclick = reset;
+  $("#btnAsk").onclick = () => ask();
+  $("#askInput").addEventListener("keydown", e => { if (e.key === "Enter") ask(); });
+  $("#peekDb").onchange = fillPeekTables;
+  $("#btnPeek").onclick = doPeek;
+  fillPeekTables();
+  renderCards(); renderFlow();
+}
+init();
+</script>
+</body>
+</html>

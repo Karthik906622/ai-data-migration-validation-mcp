@@ -1,0 +1,13 @@
+store_id,store_name,city,region,open_date
+S01,Northgate Plaza,Northbridge,North,2014-04-12
+S02,Market Cross,Northbridge,North,2016-09-03
+S03,Riverside Mall,Eastmoor,East,2015-03-14
+S04,Canal Wharf,Eastmoor,East,2018-06-21
+S05,Station Road,Westhaven,West,2013-11-02
+S06,Hilltop Retail Park,Westhaven,West,2019-02-15
+S07,Harbour Point,Southvale,South,2017-08-30
+S08,Old Town Square,Southvale,South,2012-05-19
+S09,Lakeview Centre,Lakemont,Central,2020-10-10
+S10,Elm Park,Lakemont,Central,2021-03-27
+S11,Maple Street,Kingsmere,North,2016-01-08
+S12,Southbank Arcade,Kingsmere,South,2022-07-01

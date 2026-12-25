@@ -1,0 +1,81 @@
+product_id,product_name,category,unit_price
+P001,Basmati Rice 1kg,Grocery,6.14
+P002,Rolled Oats 500g,Grocery,1.78
+P003,Pasta Fusilli 500g,Grocery,7.49
+P004,Olive Oil 750ml,Grocery,6.63
+P005,Ground Coffee 250g,Grocery,3.84
+P006,Green Tea 40 bags,Grocery,7.92
+P007,Honey 340g,Grocery,8.68
+P008,Peanut Butter 400g,Grocery,4.42
+P009,Granola 750g,Grocery,3.24
+P010,Tomato Passata 500g,Grocery,4.97
+P011,Sparkling Water 6x1L,Beverages,5.48
+P012,Orange Juice 1L,Beverages,1.23
+P013,Cola 2L,Beverages,3.7
+P014,Iced Tea 1.5L,Beverages,2.7
+P015,Oat Drink 1L,Beverages,4.44
+P016,Energy Drink 4x250ml,Beverages,1.75
+P017,Lemonade 1.5L,Beverages,3.15
+P018,Cold Brew 330ml,Beverages,5.95
+P019,Coconut Water 1L,Beverages,6.41
+P020,Apple Juice 1L,Beverages,4.92
+P021,Laundry Liquid 2L,Household,7.85
+P022,Dish Soap 500ml,Household,10.39
+P023,Paper Towels 4pk,Household,5.38
+P024,Bin Bags 50pk,Household,4.06
+P025,Sponge Pack 6,Household,13.73
+P026,Glass Cleaner 750ml,Household,3.57
+P027,Fabric Softener 1L,Household,10.16
+P028,Toilet Tissue 9pk,Household,3.2
+P029,Kitchen Foil 30m,Household,9.93
+P030,Storage Boxes 3pk,Household,5.92
+P031,Shampoo 400ml,Personal Care,1.82
+P032,Conditioner 400ml,Personal Care,15.82
+P033,Toothpaste 100ml,Personal Care,12.19
+P034,Body Wash 500ml,Personal Care,5.06
+P035,Hand Cream 75ml,Personal Care,4.43
+P036,Deodorant 150ml,Personal Care,15.7
+P037,Sunscreen SPF50,Personal Care,5.6
+P038,Razor Pack 4,Personal Care,9.12
+P039,Lip Balm,Personal Care,14.39
+P040,Face Wash 150ml,Personal Care,12.47
+P041,USB-C Cable 1m,Electronics,22.31
+P042,Wireless Earbuds,Electronics,30.44
+P043,Power Bank 10000mAh,Electronics,67.17
+P044,Phone Case,Electronics,59.53
+P045,Bluetooth Speaker,Electronics,61.29
+P046,Smart Plug,Electronics,12.02
+P047,LED Desk Lamp,Electronics,45.57
+P048,HDMI Cable 2m,Electronics,51.44
+P049,Wall Charger 20W,Electronics,70.29
+P050,Wireless Mouse,Electronics,80.87
+P051,Cotton T-Shirt,Apparel,49.24
+P052,Running Socks 3pk,Apparel,12.56
+P053,Fleece Hoodie,Apparel,11.66
+P054,Rain Jacket,Apparel,35.2
+P055,Denim Jeans,Apparel,33.25
+P056,Knit Beanie,Apparel,51.99
+P057,Sports Leggings,Apparel,6.24
+P058,Polo Shirt,Apparel,6.94
+P059,Wool Scarf,Apparel,41.45
+P060,Canvas Sneakers,Apparel,8.44
+P061,Plant Pot 20cm,Home & Garden,31.86
+P062,Garden Gloves,Home & Garden,10.59
+P063,Scented Candle,Home & Garden,20.32
+P064,Throw Blanket,Home & Garden,35.07
+P065,Cushion Cover,Home & Garden,7.04
+P066,Watering Can 5L,Home & Garden,7.57
+P067,Seed Starter Kit,Home & Garden,5.5
+P068,Photo Frame A4,Home & Garden,34.85
+P069,Wall Clock,Home & Garden,32.44
+P070,Doormat,Home & Garden,27.18
+P071,Puzzle 500pc,Toys,44.81
+P072,Building Blocks Set,Toys,8.76
+P073,Plush Bear,Toys,10.27
+P074,Card Game,Toys,24.02
+P075,Remote Car,Toys,32.38
+P076,Art Set,Toys,46.95
+P077,Board Game Classic,Toys,10.38
+P078,Bubble Wand,Toys,14.85
+P079,Toy Kitchen Set,Toys,21.55
+P080,Kite,Toys,31.85

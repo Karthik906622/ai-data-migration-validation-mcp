@@ -1,0 +1,6 @@
+data/*.db
+output/
+server_test_err.log
+server_test_out.log
+__pycache__/
+*.pyc

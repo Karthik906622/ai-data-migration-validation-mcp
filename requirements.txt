@@ -1,0 +1,5 @@
+# Core demo (generator, checks, web server, CLI, tests, notebook) uses only the Python standard library.
+# These are needed only for the MCP server and the slide builder:
+mcp<2
+python-pptx
+# optional: pytest (tests also run with: python tests/test_checks.py)
